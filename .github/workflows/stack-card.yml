@@ -12,8 +12,10 @@ on:
 permissions:
   contents: write
 
+# un grupo por workflow: si los tres compartieran grupo, GitHub cancela
+# las ejecuciones que quedan en espera (solo guarda una pendiente por grupo)
 concurrency:
-  group: readme-cards
+  group: stack-card
   cancel-in-progress: false
 
 jobs:
@@ -41,6 +43,8 @@ jobs:
             echo "Sin cambios"
           else
             git commit -m "chore: regenerate stack card"
-            git pull --rebase
-            git push
+            for i in 1 2 3 4 5; do
+              git pull --rebase && git push && break
+              echo "push rechazado, reintento $i"; sleep $((i * 5))
+            done
           fi
