@@ -332,8 +332,11 @@ def card_featured(p, d, c):
     code = p["status"]
     st = STATUS[code]
     split = lang_split(d["languages"], 3)
-    desc = wrap(p.get("description") or d["description"], "R", 22, 700, 2)
-    part = wrap(p["my_part"], "R", 20, 700, 2)
+    rx = 850                      # columna derecha; el separador va en rx-36
+    maxw = rx - 36 - 52 - 32      # ancho del texto izquierdo sin tocar el separador
+    desc = wrap(p.get("description") or d["description"], "R", 22, maxw, 2)
+    # se envuelve CON el prefijo (y un margen porque "My part:" va en semibold)
+    part = wrap("My part: " + p["my_part"], "R", 20, maxw - 10, 3)
     ink_code = st["grad"][1] if c["bg"] == "#121418" else CODE_INK_LIGHT[code]
     b = [status_bar(code, h, f"sb{p['slug']}"),
          f'<g class="in"><text x="52" y="54" font-family="M" font-size="16" fill="{c["fire"]}">\u2605 FEATURED</text>'
@@ -344,10 +347,12 @@ def card_featured(p, d, c):
     yp = 156 + len(desc) * 30 + 14
     b.append(f'</g><g class="in" style="animation-delay:.36s">')
     for i, t in enumerate(part):
-        pre = f'<tspan font-family="S" fill="{c["ink"]}">My part: </tspan>' if i == 0 else ""
+        if i == 0 and t.startswith("My part:"):
+            pre, t = f'<tspan font-family="S" fill="{c["ink"]}">My part:</tspan>', t[8:]
+        else:
+            pre = ""
         b.append(f'<text x="52" y="{yp+i*27}" font-family="R" font-size="20" fill="{c["muted"]}">{pre}{esc(t)}</text>')
     b.append("</g>")
-    rx = 850
     b.append(f'<line x1="{rx-36}" y1="40" x2="{rx-36}" y2="{h-40}" stroke="{c["line"]}"/>')
     dot = f'<circle class="pulse" cx="{rx+text_width(str(code), "B", 54)+6}" cy="{72}" r="6" fill="{st["grad"][1]}"/>' if code == 102 else ""
     tx = rx + (8 if code == 102 else 0)

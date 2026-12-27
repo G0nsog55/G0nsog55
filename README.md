@@ -28,6 +28,10 @@
 </p>
 <!-- STACK:END -->
 
+<!-- STATS:START -->
+
+<!-- STATS:END -->
+
 <p align="center">
   <a href="https://www.linkedin.com/in/alejandro-gonz%C3%A1lez-8b6029399/"><picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/links/linkedin-light.svg"><img src="Profile/assets/links/linkedin-dark.svg" width="24%" alt="LinkedIn: let's connect"></picture></a>
   <a href="https://www.upwork.com/freelancers/~01a6924a1b7fdd43f1"><picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/links/upwork-light.svg"><img src="Profile/assets/links/upwork-dark.svg" width="24%" alt="Upwork: hire me"></picture></a>
