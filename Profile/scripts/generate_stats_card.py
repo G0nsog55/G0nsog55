@@ -260,7 +260,7 @@ def main():
     ap.add_argument("--user", default=os.environ.get("GITHUB_REPOSITORY_OWNER", "G0nsog55"))
     ap.add_argument("--out", default=os.path.join(ROOT, "assets", "stats"))
     ap.add_argument("--readme", default=os.path.join(ROOT, "README.md"))
-    ap.add_argument("--kicker", default="05 / ACTIVITY")
+    ap.add_argument("--kicker", default="04 / ACTIVITY")
     ap.add_argument("--title", default="Activity")
     ap.add_argument("--offline", help="usar un JSON guardado en vez de la API")
     ap.add_argument("--save-cache", help="guardar la respuesta de la API en este JSON")

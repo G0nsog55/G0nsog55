@@ -110,7 +110,7 @@ def grid(items, y, c):
 
 def card(cfg, c):
     prod, learn = cfg.get("production", []), cfg.get("learning", [])
-    b = [f'<text x="{PAD}" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">{esc(cfg.get("kicker", "04 / STACK"))}</text>',
+    b = [f'<text x="{PAD}" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">{esc(cfg.get("kicker", "03 / STACK"))}</text>',
          f'<text x="{PAD}" y="100" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">{esc(cfg.get("title", "Stack"))}</text>',
          f'<text class="in" x="{W-PAD}" y="100" text-anchor="end" font-family="M" font-size="15" fill="{c["muted"]}">'
          f'<tspan fill="{c["ink"]}">200</tspan> used in projects'

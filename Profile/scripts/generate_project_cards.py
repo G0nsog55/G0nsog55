@@ -152,7 +152,8 @@ def _walk(rnd, x, y, heading, steps, width, depth, out, w, h):
     out["veins"].append((pts, depth))
 
 
-def quartz_veins(w, h, seed, color, op, count=3):
+def quartz_veins(w, h, seed, color, op, count=3, soft=False):
+    """soft=True (modo oscuro): veta lechosa y difusa; sin esto, en fondo oscuro parece un rayo."""
     rnd = random.Random(seed)
     out = {"veins": [], "hair": []}
     for k in range(count):
@@ -162,35 +163,38 @@ def quartz_veins(w, h, seed, color, op, count=3):
             x, y, hd = rnd.uniform(0.2, 0.9) * w, -20, rnd.uniform(1.9, 2.5)
         _walk(rnd, x, y, hd, int((w + h) / 5), rnd.uniform(1.6, 2.6) if k == 0 else rnd.uniform(0.6, 1.3), 0, out, w, h)
     parts = []
+    core = op * (0.6 if soft else 1)
     for pts, depth in out["veins"]:
         if depth == 0:
             d = "M" + " L".join(f"{p[0]:.1f} {p[1]:.1f}" for p in pts)
-            parts.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-opacity="{op*0.22:.3f}" '
-                         f'stroke-width="9" stroke-linecap="round" stroke-linejoin="round" filter="url(#vblur)"/>')
+            parts.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-opacity="{op*(0.36 if soft else 0.22):.3f}" '
+                         f'stroke-width="{12 if soft else 9}" stroke-linecap="round" stroke-linejoin="round" filter="url(#vblur)"/>')
     for pts, _ in out["veins"]:
         run, cur = [], None
         for a, b in zip(pts, pts[1:]):
             q = round((a[2] + b[2]) / 2 * 4) / 4
             if q != cur and run:
-                parts.append(_seg(run, cur, color, op))
+                parts.append(_seg(run, cur, color, core, soft))
                 run = [a[:2]]
             if not run:
                 run = [a[:2]]
             run.append(b[:2])
             cur = q
         if run:
-            parts.append(_seg(run, cur, color, op))
+            parts.append(_seg(run, cur, color, core, soft))
     if out["hair"]:
         d = " ".join(f"M{a:.1f} {b:.1f}L{c:.1f} {e:.1f}" for a, b, c, e in out["hair"])
-        parts.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-opacity="{op*0.6:.3f}" stroke-width=".4"/>')
-    defs = '<filter id="vblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>'
+        parts.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-opacity="{op*(0.4 if soft else 0.6):.3f}" stroke-width=".4"/>')
+    defs = (f'<filter id="vblur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="{6 if soft else 4}"/></filter>'
+            '<filter id="vsoft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".7"/></filter>')
     return defs, "".join(parts)
 
 
-def _seg(run, wd, color, op):
+def _seg(run, wd, color, op, soft=False):
     d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in run)
+    blur = ' filter="url(#vsoft)"' if soft else ""
     return (f'<path d="{d}" fill="none" stroke="{color}" stroke-opacity="{op:.3f}" stroke-width="{wd:.2f}" '
-            f'stroke-linecap="round" stroke-linejoin="round"/>')
+            f'stroke-linecap="round" stroke-linejoin="round"{blur}/>')
 
 
 # ------------------------------------------------------------------ animación (ciclo de 18 s)
@@ -207,7 +211,7 @@ CSS = """
 
 
 def svg_doc(w, h, body, label, c, seed):
-    vdefs, veins = quartz_veins(w, h, seed, c["vein"], c["vop"])
+    vdefs, veins = quartz_veins(w, h, seed, c["vein"], c["vop"], soft=c["bg"] == "#121418")
     texts = "".join(re.findall(r">([^<]+)<", body))
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(label)}">
 <style>{font_css(texts)}{CSS}</style>
@@ -375,7 +379,7 @@ def card_featured(p, d, c):
 
 def card_section(n, c):
     w, h = 1280, 150
-    b = [f'<text x="64" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">03 / PROJECTS</text>',
+    b = [f'<text x="64" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">02 / PROJECTS</text>',
          f'<text x="64" y="100" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">Projects</text>',
          f'<text class="in" x="{w-64}" y="100" text-anchor="end" font-family="M" font-size="18"><tspan fill="{c["fire"]}">GET</tspan>'
          f'<tspan fill="{c["ink"]}"> /api/v1/alejandro/projects</tspan><tspan fill="{c["muted"]}">  \u2192  </tspan>'

@@ -1,5 +1,5 @@
 {
-  "kicker": "04 / STACK",
+  "kicker": "03 / STACK",
   "title": "Stack",
   "production": [
     {"name": "Java", "icon": "openjdk"},
