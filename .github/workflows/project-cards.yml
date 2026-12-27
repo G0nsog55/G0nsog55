@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/projects.json"
       - "scripts/generate_project_cards.py"
+      - ".github/workflows/project-cards.yml"
   schedule:
     - cron: "17 11 * * 1"   # lunes 06:17 en Bogotá (UTC-5)
   workflow_dispatch:        # botón "Run workflow" en la pestaña Actions
