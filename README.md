@@ -15,9 +15,6 @@
 <picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/projects/projects-light.svg"><img src="Profile/assets/projects/projects-dark.svg" alt="Projects" width="100%"></picture>
 </p>
 <p align="center">
-<a href="https://github.com/puj-course/FIS_2610_3513_G4"><picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/projects/fashtoll-featured-light.svg"><img src="Profile/assets/projects/fashtoll-featured-dark.svg" alt="Fashtoll: Discovery platform connecting local fashion brands with conscious shoppers." width="100%"></picture></a>
-</p>
-<p align="center">
-<a href="https://github.com/G0nsog55/Campus-Hashi"><picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/projects/campus-hashi-light.svg"><img src="Profile/assets/projects/campus-hashi-dark.svg" alt="Campus Hashi: OAuth2 bridge between EduTrace and Brightspace (D2L), the university's LMS." width="49%"></picture></a>
+<a href="https://github.com/puj-course/FIS_2610_3513_G4"><picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/projects/fashtoll-light.svg"><img src="Profile/assets/projects/fashtoll-dark.svg" alt="Fashtoll: Discovery platform connecting local fashion brands with conscious shoppers." width="49%"></picture></a> <a href="https://github.com/G0nsog55/Campus-Hashi"><picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/projects/campus-hashi-light.svg"><img src="Profile/assets/projects/campus-hashi-dark.svg" alt="Campus Hashi: OAuth2 bridge between EduTrace and Brightspace (D2L), the university's LMS." width="49%"></picture></a>
 </p>
 <!-- PROJECTS:END -->
