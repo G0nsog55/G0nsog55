@@ -30,7 +30,7 @@
 
 <!-- STATS:START -->
 <p align="center">
-<picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/stats/stats-light.svg"><img src="Profile/assets/stats/stats-dark.svg" alt="Activity: 705 contributions in the last 12 months across 11+ repositories; active on 3 of the last 30 days." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/stats/stats-light.svg"><img src="Profile/assets/stats/stats-dark.svg" alt="Activity: 707 contributions in the last 12 months across 15 repositories; active on 3 of the last 30 days." width="100%"></picture>
 </p>
 <!-- STATS:END -->
 
