@@ -57,6 +57,7 @@ query($login: String!) {
       pullRequestContributionsByRepository(maxRepositories: 100) { repository { nameWithOwner } }
       issueContributionsByRepository(maxRepositories: 100) { repository { nameWithOwner } }
       pullRequestReviewContributionsByRepository(maxRepositories: 100) { repository { nameWithOwner } }
+      repositoryContributions(first: 100) { nodes { repository { nameWithOwner } } }
     }
   }
 }"""
@@ -88,6 +89,9 @@ def summarize(cc):
     for k in ("commit", "pullRequest", "issue", "pullRequestReview"):
         for item in cc[f"{k}ContributionsByRepository"]:
             repos.add(item["repository"]["nameWithOwner"])
+    # crear un repo también cuenta como contribución en el "Activity overview" de GitHub
+    for node in (cc.get("repositoryContributions") or {}).get("nodes", []):
+        repos.add(node["repository"]["nameWithOwner"])
     mix = [("Commits", cc["totalCommitContributions"]), ("PRs", cc["totalPullRequestContributions"]),
            ("Issues", cc["totalIssueContributions"]), ("Reviews", cc["totalPullRequestReviewContributions"])]
     mix = [(n, v) for n, v in mix if v > 0]
@@ -97,6 +101,7 @@ def summarize(cc):
     active = sum(1 for d in recent if d[1] > 0)
     last = next((d[0] for d in reversed(days) if d[1] > 0), None)
     return {"total": cal["totalContributions"], "repos": len(repos), "mix": mix,
+            "hidden": cc.get("restrictedContributionsCount", 0) > 0,
             "active30": active, "last": last, "weeks": weeks}
 
 
@@ -146,7 +151,8 @@ def card(s, theme, c, kicker, title):
     b.append(f'<text class="in" style="animation-delay:.15s" x="64" y="204" font-family="M" font-size="14" fill="{c["muted"]}">contributions \u00b7 last 12 months</text>')
     if s["repos"]:
         word = "repository" if s["repos"] == 1 else "repositories"
-        b.append(f'<g class="in" style="animation-delay:.3s"><text x="64" y="252" font-family="S" font-size="26" fill="{c["ink"]}">{s["repos"]}'
+        plus = "+" if s["hidden"] else ""   # hay repos privados que el token no deja ver
+        b.append(f'<g class="in" style="animation-delay:.3s"><text x="64" y="252" font-family="S" font-size="26" fill="{c["ink"]}">{s["repos"]}{plus}'
                  f'<tspan font-family="R" font-size="18" fill="{c["muted"]}"> {word} contributed to</tspan></text></g>')
     tot = sum(v for _, v in s["mix"])
     if tot:
@@ -227,7 +233,7 @@ def card(s, theme, c, kicker, title):
     h = int(ly + 56)
     label = f'Activity: {s["total"]} contributions in the last 12 months'
     if s["repos"]:
-        label += f' across {s["repos"]} repositories'
+        label += f' across {s["repos"]}{"+" if s["hidden"] else ""} repositories'
     if note:
         label += f"; {note}"
     return svg_doc(W, h, "".join(b), label + ".", c, seed=57), label + "."
