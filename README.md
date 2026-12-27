@@ -9,3 +9,7 @@
 <p align="center">
 <picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/how-i-work-light.svg"><img src="Profile/assets/how-i-work-dark.svg" alt="" width="100%"></picture>
 </p>
+
+<!-- PROJECTS:START -->
+
+<!-- PROJECTS:END -->

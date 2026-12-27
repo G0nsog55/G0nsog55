@@ -1,0 +1,22 @@
+{
+  "layout": "featured",
+  "projects": [
+    {
+      "repo": "puj-course/FIS_2610_3513_G4",
+      "name": "Fashtoll",
+      "slug": "fashtoll",
+      "status": 207,
+      "featured": true,
+      "description": "Discovery platform connecting local fashion brands with conscious shoppers.",
+      "my_part": "Designed the architecture (GoF patterns), built the search engine with the Java Stream API, global error handling and a CLI data seeder."
+    },
+    {
+      "repo": "G0nsog55/Campus-Hashi",
+      "name": "Campus Hashi",
+      "slug": "campus-hashi",
+      "status": 102,
+      "description": "OAuth2 bridge between EduTrace and Brightspace (D2L), the university's LMS.",
+      "my_part": "Sole author: Authorization Code flow, HttpOnly cookies, rate-limited login and the Brightspace API client."
+    }
+  ]
+}
