@@ -48,9 +48,9 @@ THEMES = {
 CODE_INK_LIGHT = {200: "#9E1F1A", 207: "#B4500F", 102: "#0B6AAE"}
 LANG_COLORS = ["#F2782F", "#9E1F1A", "#FFC46B", "#1AB8FF", "#2442CE", "#AEB4BE"]
 STATUS = {
-    200: dict(word="OK", tag="SHIPPED", detail="shipped", grad=("#9E1F1A", "#F2782F", "#FFC46B")),
-    207: dict(word="Multi-Status", tag="TEAM", detail="team project", grad=("#F2782F", "#FFC46B", "#FFE2B0")),
-    102: dict(word="Processing", tag="IN PROGRESS", detail="in progress", grad=("#2442CE", "#1AB8FF", "#5EF2FF")),
+    200: dict(word="OK", tag="SHIPPED", detail="shipped", human="Shipped", meaning="finished and working", grad=("#9E1F1A", "#F2782F", "#FFC46B")),
+    207: dict(word="Multi-Status", tag="TEAM PROJECT", detail="team project", human="Team project", meaning="built by several people", grad=("#F2782F", "#FFC46B", "#FFE2B0")),
+    102: dict(word="Processing", tag="IN PROGRESS", detail="in progress", human="In progress", meaning="still being built", grad=("#2442CE", "#1AB8FF", "#5EF2FF")),
 }
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
@@ -286,80 +286,83 @@ def lang_bar(x, y, w, split, delay):
 
 # ------------------------------------------------------------------ tarjetas
 def card_small(p, d, c):
-    w, h = 640, 440
+    w, h = 640, 340
     code = p["status"]
     split = lang_split(d["languages"], 3)
-    desc = wrap(p.get("description") or d["description"], "R", 22, 560, 2)
-    part = wrap("My part: " + p["my_part"], "R", 21, 560, 3)
+    desc = wrap(p.get("description") or d["description"], "R", 20, 560, 2)
+    part = wrap("My part: " + p["my_part"], "R", 19, 560, 2)
     b = [status_bar(code, h, f"sb{p['slug']}"),
-         f'<g class="in"><text x="40" y="58" font-family="M" font-size="17" fill="{c["muted"]}">/projects/{esc(p["slug"])}</text>',
-         status_pill(w - 36, 60, code, c), "</g>",
-         f'<text class="in" style="animation-delay:.12s" x="40" y="122" font-family="B" font-size="44" letter-spacing="-1.5" fill="{c["ink"]}">{esc(p["name"])}</text>',
+         f'<g class="in"><text x="40" y="50" font-family="M" font-size="16" fill="{c["muted"]}">/projects/{esc(p["slug"])}</text>',
+         status_pill(w - 32, 52, code, c), "</g>",
+         f'<text class="in" style="animation-delay:.12s" x="40" y="104" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">{esc(p["name"])}</text>',
          '<g class="in" style="animation-delay:.24s">']
-    b += [f'<text x="40" y="{166+i*30}" font-family="R" font-size="22" fill="{c["ink"]}">{esc(t)}</text>' for i, t in enumerate(desc)]
-    b.append("</g><g class=\"in\" style=\"animation-delay:.36s\">")
-    yp = 166 + len(desc) * 30 + 16
+    b += [f'<text x="40" y="{142+i*27}" font-family="R" font-size="20" fill="{c["ink"]}">{esc(t)}</text>' for i, t in enumerate(desc)]
+    b.append('</g><g class="in" style="animation-delay:.36s">')
+    yp = 142 + len(desc) * 27 + 10
     for i, t in enumerate(part):
         if i == 0 and t.startswith("My part:"):
-            t2 = t[len("My part:"):]
-            b.append(f'<text x="40" y="{yp+i*29}" font-family="R" font-size="21" fill="{c["muted"]}"><tspan font-family="S" fill="{c["ink"]}">My part:</tspan>{esc(t2)}</text>')
+            b.append(f'<text x="40" y="{yp}" font-family="R" font-size="19" fill="{c["muted"]}"><tspan font-family="S" fill="{c["ink"]}">My part:</tspan>{esc(t[8:])}</text>')
         else:
-            b.append(f'<text x="40" y="{yp+i*29}" font-family="R" font-size="21" fill="{c["muted"]}">{esc(t)}</text>')
+            b.append(f'<text x="40" y="{yp+i*26}" font-family="R" font-size="19" fill="{c["muted"]}">{esc(t)}</text>')
     b.append("</g>")
-    b.append(lang_bar(40, h - 104, w - 80, split, 0.5))
-    labels = "  ·  ".join(f"{n} {pct:.0f}%" for n, pct in split)
-    b.append(f'<text class="in" style="animation-delay:.6s" x="40" y="{h-68}" font-family="M" font-size="16" fill="{c["blue"]}">{esc(labels)}</text>')
-    meta = " · ".join(x for x in [updated(d["pushed_at"]), f'★ {d["stars"]}' if d["stars"] else ""] if x)
-    b.append(f'<g class="in" style="animation-delay:.7s"><text x="40" y="{h-30}" font-family="M" font-size="15" fill="{c["muted"]}">{esc(meta)}</text>'
-             f'<text x="{w-40}" y="{h-30}" text-anchor="end" font-family="M" font-size="15" fill="{c["fire"]}">view repo →</text></g>')
-    label = f'{p["name"]} — {STATUS[code]["detail"]}. {p.get("description") or d["description"]} My part: {p["my_part"]}'
+    b.append(lang_bar(40, h - 70, w - 80, split, 0.5))
+    labels = "  \u00b7  ".join(f"{n} {pct:.0f}%" for n, pct in split)
+    meta = " \u00b7 ".join(x for x in [updated(d["pushed_at"]), f'\u2605 {d["stars"]}' if d["stars"] else ""] if x)
+    b.append(f'<g class="in" style="animation-delay:.6s"><text x="40" y="{h-34}" font-family="M" font-size="15" fill="{c["blue"]}">{esc(labels)}</text>'
+             f'<text x="{w-40}" y="{h-34}" text-anchor="end" font-family="M" font-size="15" fill="{c["muted"]}">{esc(meta)}</text></g>')
+    label = f'{p["name"]} \u2014 {STATUS[code]["detail"]}. {p.get("description") or d["description"]} My part: {p["my_part"]}'
     return svg_doc(w, h, "".join(b), label, c, seed=zlib.crc32(p["slug"].encode()) % 1000)
 
 
 def card_featured(p, d, c):
-    w, h = 1280, 460
+    w, h = 1280, 340
     code = p["status"]
     st = STATUS[code]
     split = lang_split(d["languages"], 3)
-    desc = wrap(p.get("description") or d["description"], "R", 24, 680, 3)
-    part = wrap(p["my_part"], "R", 22, 680, 3)
+    desc = wrap(p.get("description") or d["description"], "R", 22, 700, 2)
+    part = wrap(p["my_part"], "R", 20, 700, 2)
+    ink_code = st["grad"][1] if c["bg"] == "#121418" else CODE_INK_LIGHT[code]
     b = [status_bar(code, h, f"sb{p['slug']}"),
-         f'<g class="in"><text x="56" y="64" font-family="M" font-size="18" fill="{c["fire"]}">FEATURED</text>'
-         f'<text x="160" y="64" font-family="M" font-size="18" fill="{c["muted"]}">/projects/{esc(p["slug"])}</text></g>',
-         f'<text class="in" style="animation-delay:.12s" x="54" y="136" font-family="B" font-size="60" letter-spacing="-2" fill="{c["ink"]}">{esc(p["name"])}</text>',
+         f'<g class="in"><text x="52" y="54" font-family="M" font-size="16" fill="{c["fire"]}">\u2605 FEATURED</text>'
+         f'<text x="186" y="54" font-family="M" font-size="16" fill="{c["muted"]}">/projects/{esc(p["slug"])}</text></g>',
+         f'<text class="in" style="animation-delay:.12s" x="50" y="114" font-family="B" font-size="52" letter-spacing="-2" fill="{c["ink"]}">{esc(p["name"])}</text>',
          '<g class="in" style="animation-delay:.24s">']
-    b += [f'<text x="56" y="{186+i*33}" font-family="R" font-size="24" fill="{c["ink"]}">{esc(t)}</text>' for i, t in enumerate(desc)]
-    yp = 186 + len(desc) * 33 + 22
-    b.append(f'</g><g class="in" style="animation-delay:.36s"><text x="56" y="{yp}" font-family="S" font-size="20" fill="{c["fire"]}">MY PART</text>')
-    b += [f'<text x="56" y="{yp+32+i*30}" font-family="R" font-size="22" fill="{c["muted"]}">{esc(t)}</text>' for i, t in enumerate(part)]
+    b += [f'<text x="52" y="{156+i*30}" font-family="R" font-size="22" fill="{c["ink"]}">{esc(t)}</text>' for i, t in enumerate(desc)]
+    yp = 156 + len(desc) * 30 + 14
+    b.append(f'</g><g class="in" style="animation-delay:.36s">')
+    for i, t in enumerate(part):
+        pre = f'<tspan font-family="S" fill="{c["ink"]}">My part: </tspan>' if i == 0 else ""
+        b.append(f'<text x="52" y="{yp+i*27}" font-family="R" font-size="20" fill="{c["muted"]}">{pre}{esc(t)}</text>')
     b.append("</g>")
-    # columna derecha
-    rx = 820
-    b.append(f'<line x1="{rx-40}" y1="48" x2="{rx-40}" y2="{h-48}" stroke="{c["line"]}"/>')
-    dot = f'<circle class="pulse" cx="{rx+186}" cy="118" r="7" fill="{st["grad"][1]}"/>' if code == 102 else ""
-    b.append(f'<g class="in" style="animation-delay:.2s"><text x="{rx}" y="136" font-family="B" font-size="72" fill="{st["grad"][1] if c["bg"] == "#121418" else CODE_INK_LIGHT[code]}">{code}</text>{dot}'
-             f'<text x="{rx}" y="172" font-family="M" font-size="17" fill="{c["muted"]}">{esc(st["word"])} · {esc(st["detail"])}</text></g>')
-    b.append(lang_bar(rx, 220, w - rx - 56, split, 0.5))
+    rx = 850
+    b.append(f'<line x1="{rx-36}" y1="40" x2="{rx-36}" y2="{h-40}" stroke="{c["line"]}"/>')
+    dot = f'<circle class="pulse" cx="{rx+text_width(str(code), "B", 54)+6}" cy="{72}" r="6" fill="{st["grad"][1]}"/>' if code == 102 else ""
+    tx = rx + (8 if code == 102 else 0)
+    cw = text_width(str(code), "B", 54)
+    b.append(f'<g class="in" style="animation-delay:.2s"><text x="{rx}" y="54" font-family="M" font-size="14" letter-spacing="2" fill="{c["muted"]}">HTTP STATUS</text>'
+             f'<text x="{rx-2}" y="114" font-family="B" font-size="54" letter-spacing="-1" fill="{ink_code}">{code}</text>{dot}'
+             f'<text x="{tx+cw+16}" y="104" font-family="S" font-size="26" fill="{c["ink"]}">{esc(st["human"])}</text>'
+             f'<text x="{rx}" y="142" font-family="M" font-size="14" fill="{c["muted"]}">{esc(st["word"])} \u00b7 {esc(st["meaning"])}</text></g>')
+    b.append(lang_bar(rx, 166, w - rx - 52, split, 0.5))
     for i, (n, pct) in enumerate(split):
-        y = 268 + i * 32
-        b.append(f'<g class="in" style="animation-delay:{.6+i*.08:.2f}s"><circle cx="{rx+6}" cy="{y-6}" r="6" fill="{LANG_COLORS[i % len(LANG_COLORS)]}"/>'
-                 f'<text x="{rx+22}" y="{y}" font-family="M" font-size="17" fill="{c["ink"]}">{esc(n)}</text>'
-                 f'<text x="{w-56}" y="{y}" text-anchor="end" font-family="M" font-size="17" fill="{c["muted"]}">{pct:.1f}%</text></g>')
-    meta = " · ".join(x for x in [updated(d["pushed_at"]), f'★ {d["stars"]}' if d["stars"] else ""] if x)
-    b.append(f'<g class="in" style="animation-delay:.8s"><text x="{rx}" y="{h-40}" font-family="M" font-size="16" fill="{c["muted"]}">{esc(meta)}</text>'
-             f'<text x="{w-56}" y="{h-40}" text-anchor="end" font-family="M" font-size="16" fill="{c["fire"]}">view repo →</text></g>')
-    label = f'Featured project: {p["name"]} — {st["detail"]}. {p.get("description") or d["description"]} My part: {p["my_part"]}'
+        y = 204 + i * 26
+        b.append(f'<g class="in" style="animation-delay:{.6+i*.08:.2f}s"><circle cx="{rx+6}" cy="{y-5}" r="5.5" fill="{LANG_COLORS[i % len(LANG_COLORS)]}"/>'
+                 f'<text x="{rx+20}" y="{y}" font-family="M" font-size="16" fill="{c["ink"]}">{esc(n)}</text>'
+                 f'<text x="{w-52}" y="{y}" text-anchor="end" font-family="M" font-size="16" fill="{c["muted"]}">{pct:.1f}%</text></g>')
+    meta = " \u00b7 ".join(x for x in [updated(d["pushed_at"]), f'\u2605 {d["stars"]}' if d["stars"] else ""] if x)
+    b.append(f'<text class="in" style="animation-delay:.8s" x="{rx}" y="{h-22}" font-family="M" font-size="15" fill="{c["muted"]}">{esc(meta)}</text>')
+    label = f'Featured project: {p["name"]} \u2014 {st["detail"]}. {p.get("description") or d["description"]} My part: {p["my_part"]}'
     return svg_doc(w, h, "".join(b), label, c, seed=zlib.crc32(p["slug"].encode()) % 1000)
 
 
 def card_section(n, c):
-    w, h = 1280, 210
-    b = [f'<text x="64" y="72" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">03 / PROJECTS</text>',
-         f'<text x="64" y="116" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">Projects</text>',
-         f'<text class="in" x="64" y="166" font-family="M" font-size="22"><tspan fill="{c["fire"]}">GET</tspan>'
-         f'<tspan fill="{c["ink"]}"> /api/v1/alejandro/projects</tspan><tspan fill="{c["muted"]}">  →  </tspan>'
-         f'<tspan fill="{c["blue"]}">200 OK · {n} item{"s" if n != 1 else ""}</tspan></text>']
-    return svg_doc(w, h, "".join(b), f"Projects — {n} items", c, seed=21)
+    w, h = 1280, 150
+    b = [f'<text x="64" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">03 / PROJECTS</text>',
+         f'<text x="64" y="100" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">Projects</text>',
+         f'<text class="in" x="{w-64}" y="100" text-anchor="end" font-family="M" font-size="18"><tspan fill="{c["fire"]}">GET</tspan>'
+         f'<tspan fill="{c["ink"]}"> /api/v1/alejandro/projects</tspan><tspan fill="{c["muted"]}">  \u2192  </tspan>'
+         f'<tspan fill="{c["blue"]}">200 OK \u00b7 {n} item{"s" if n != 1 else ""}</tspan></text>']
+    return svg_doc(w, h, "".join(b), f"Projects \u2014 {n} items", c, seed=21)
 
 
 # ------------------------------------------------------------------ README
