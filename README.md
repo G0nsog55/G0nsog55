@@ -24,3 +24,11 @@
 <picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/stack/stack-light.svg"><img src="Profile/assets/stack/stack-dark.svg" alt="Stack. Used in projects: Java, Spring Boot, Python, FastAPI, PostgreSQL, REST, OAuth2, C++, JavaFX, Git, GitHub Actions. Learning now: JUnit, pytest." width="100%"></picture>
 </p>
 <!-- STACK:END -->
+
+<p align="center">
+  <a href="https://www.linkedin.com/in/alejandro-gonz%C3%A1lez-8b6029399/"><picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/links/linkedin-light.svg"><img src="Profile/assets/links/linkedin-dark.svg" width="24%" alt="LinkedIn: let's connect"></picture></a>
+  <a href="https://www.upwork.com/freelancers/~01a6924a1b7fdd43f1"><picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/links/upwork-light.svg"><img src="Profile/assets/links/upwork-dark.svg" width="24%" alt="Upwork: hire me"></picture></a>
+  <a href="https://github.com/G0nsog55?tab=repositories"><picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/links/portfolio-light.svg"><img src="Profile/assets/links/portfolio-dark.svg" width="24%" alt="Portfolio: see my work"></picture></a>
+  <a href="https://letterboxd.com/G0nsog/"><picture><source media="(prefers-color-scheme: light)" srcset="Profile/assets/links/letterboxd-light.svg"><img src="Profile/assets/links/letterboxd-dark.svg" width="24%" alt="Letterboxd: what I watch"></picture></a>
+</p>
+
