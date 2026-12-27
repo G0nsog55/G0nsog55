@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "order": 3,
+    "enabled": true,
+    "numbered": true,
+    "title": "Stack"
+  },
+  "production": [
+    {
+      "name": "Java",
+      "icon": "openjdk"
+    },
+    {
+      "name": "Spring Boot",
+      "icon": "springboot"
+    },
+    {
+      "name": "Python",
+      "icon": "python"
+    },
+    {
+      "name": "FastAPI",
+      "icon": "fastapi"
+    },
+    {
+      "name": "PostgreSQL",
+      "icon": "postgresql"
+    },
+    {
+      "name": "REST",
+      "icon": null
+    },
+    {
+      "name": "OAuth2",
+      "icon": null
+    },
+    {
+      "name": "C++",
+      "icon": "cplusplus"
+    },
+    {
+      "name": "JavaFX",
+      "icon": null
+    },
+    {
+      "name": "Git",
+      "icon": "git"
+    },
+    {
+      "name": "GitHub Actions",
+      "icon": "githubactions"
+    }
+  ],
+  "learning": [
+    {
+      "name": "JUnit",
+      "icon": "junit5"
+    },
+    {
+      "name": "pytest",
+      "icon": "pytest"
+    }
+  ]
+}

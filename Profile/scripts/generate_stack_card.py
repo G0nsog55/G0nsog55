@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Genera la tarjeta SVG del stack (oscuro y claro) a partir de scripts/stack.json.
+Genera la tarjeta SVG del stack (oscuro y claro) a partir de Profile/config/stack.json.
 
 Uso:
-    python scripts/generate_stack_card.py
-    python scripts/generate_stack_card.py --readme README.md
+    python Profile/scripts/generate_stack_card.py
 
 stack.json:
+    "meta":       orden, título y si aparece (ver cards_meta.py). El número 0N sale solo.
     "production": lo que ya usaste en proyectos (fichas sólidas)
     "learning":   lo que estás aprendiendo (van al final de la misma cuadrícula,
                   en azul punteado con un punto que pulsa)
@@ -19,7 +19,7 @@ Variable opcional SIMPLE_ICONS_DIR: carpeta local con los .svg (para probar sin 
 
 Escribe:
     assets/stack/stack-dark.svg y stack-light.svg
-    README.md (si tiene <!-- STACK:START --> y <!-- STACK:END -->)
+    assets/stack/readme.html (el trozo de README que junta build_readme.py)
 """
 import argparse
 import json
@@ -29,6 +29,7 @@ import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cards_meta as M  # noqa: E402
 from generate_project_cards import (ROOT, THEMES, ensure_fonts, esc, svg_doc,  # noqa: E402
                                     text_width, picture)
 
@@ -110,15 +111,15 @@ def grid(items, y, c):
 
 def card(cfg, c):
     prod, learn = cfg.get("production", []), cfg.get("learning", [])
-    b = [f'<text x="{PAD}" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">{esc(cfg.get("kicker", "03 / STACK"))}</text>',
-         f'<text x="{PAD}" y="100" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">{esc(cfg.get("title", "Stack"))}</text>',
+    b = [f'<text x="{PAD}" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">{esc(M.kicker("stack"))}</text>',
+         f'<text x="{PAD}" y="100" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">{esc(cfg["meta"]["title"])}</text>',
          f'<text class="in" x="{W-PAD}" y="100" text-anchor="end" font-family="M" font-size="15" fill="{c["muted"]}">'
          f'<tspan fill="{c["ink"]}">200</tspan> used in projects'
          + (f'   <tspan fill="{c["blue"]}">102</tspan> learning now' if learn else "") + '</text>']
     g, y = grid([(i, False) for i in prod] + [(i, True) for i in learn], 136, c)
     b.append(g)
     h = int(y + 44)
-    label = ("Stack. Used in projects: " + ", ".join(i["name"] for i in prod) +
+    label = (cfg["meta"]["title"] + ". Used in projects: " + ", ".join(i["name"] for i in prod) +
              (". Learning now: " + ", ".join(i["name"] for i in learn) if learn else "") + ".")
     return svg_doc(W, h, "".join(b), label, c, seed=41), label
 
@@ -139,12 +140,10 @@ def update_readme(path, block):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=os.path.join(ROOT, "scripts", "stack.json"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "assets", "stack"))
-    ap.add_argument("--readme", default=os.path.join(ROOT, "README.md"))
+    ap.add_argument("--out", default=os.path.join(M.ASSETS, "stack"))
     a = ap.parse_args()
 
-    cfg = json.load(open(a.config, encoding="utf-8"))
+    cfg = M.load("stack")
     ensure_fonts()
     os.makedirs(a.out, exist_ok=True)
     label = ""
@@ -152,12 +151,8 @@ def main():
         svg, label = card(cfg, c)
         open(os.path.join(a.out, f"stack-{theme}.svg"), "w", encoding="utf-8").write(svg)
         print(f"stack-{theme}.svg")
-
-    rel = os.path.relpath(a.out, os.path.dirname(os.path.abspath(a.readme))).replace(os.sep, "/")
-    block = "\n".join(["<!-- STACK:START -->", '<p align="center">',
-                       picture(f"{rel}/stack-dark.svg", f"{rel}/stack-light.svg", label, "100%", None),
-                       "</p>", "<!-- STACK:END -->"])
-    update_readme(a.readme, block)
+    M.write_fragment(a.out, '<p align="center">\n' + M.picture(os.path.join(a.out, "stack-dark.svg"),
+                     os.path.join(a.out, "stack-light.svg"), label) + "\n</p>")
 
 
 if __name__ == "__main__":

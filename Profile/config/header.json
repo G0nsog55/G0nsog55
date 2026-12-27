@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "order": 0,
+    "enabled": true,
+    "numbered": false
+  },
+  "location": "BOGOTÁ, COLOMBIA",
+  "name": "Alejandro González",
+  "phrases": [
+    {
+      "text": "Backend developer"
+    },
+    {
+      "text": "REST APIs with Spring Boot & FastAPI"
+    },
+    {
+      "text": "OAuth2 integrations"
+    },
+    {
+      "text": "Open to freelance projects",
+      "highlight": true
+    }
+  ],
+  "career": "Systems Engineering · Pontificia Universidad Javeriana",
+  "logo": {
+    "path": null,
+    "monogram": "AG"
+  },
+  "alt": "Alejandro Gonzalez - Backend Dev · Systems Engineering, Pontificia Universidad Javeriana"
+}

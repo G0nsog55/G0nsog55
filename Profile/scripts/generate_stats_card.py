@@ -2,10 +2,12 @@
 """
 Genera la tarjeta SVG de actividad (oscuro y claro) con datos de la API GraphQL de GitHub.
 
+Configuración: Profile/config/activity.json ("meta" con orden y título; "user" opcional).
+
 Uso:
-    python scripts/generate_stats_card.py --readme README.md
-    python scripts/generate_stats_card.py --user G0nsog55 --save-cache stats-cache.json
-    python scripts/generate_stats_card.py --offline stats-cache.json   (sin red)
+    python Profile/scripts/generate_stats_card.py
+    python Profile/scripts/generate_stats_card.py --save-cache stats-cache.json
+    python Profile/scripts/generate_stats_card.py --offline stats-cache.json   (sin red)
 
 Token: usa STATS_TOKEN si existe; si no, GITHUB_TOKEN.
     Con GITHUB_TOKEN solo se ve la actividad pública. Si tu perfil muestra más
@@ -14,7 +16,7 @@ Token: usa STATS_TOKEN si existe; si no, GITHUB_TOKEN.
 
 Escribe:
     assets/stats/stats-dark.svg y stats-light.svg
-    README.md (si tiene <!-- STATS:START --> y <!-- STATS:END -->)
+    assets/stats/readme.html (el trozo de README que junta build_readme.py)
 """
 import argparse
 import datetime as dt
@@ -25,6 +27,7 @@ import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cards_meta as M  # noqa: E402
 from generate_project_cards import (ROOT, THEMES, MONTHS, ensure_fonts, esc, text_width,  # noqa: E402
                                     svg_doc, picture)
 
@@ -233,7 +236,7 @@ def card(s, theme, c, kicker, title):
 @media (prefers-reduced-motion:reduce){.col{animation:none;opacity:1}.today{animation:none}}</style>""")
 
     h = int(ly + 56)
-    label = f'Activity: {s["total"]} contributions in the last 12 months'
+    label = f'{title}: {s["total"]} contributions in the last 12 months'
     if s["repos"]:
         label += f' across {s["repos"]}{"+" if s["hidden"] else ""} repositories'
     if note:
@@ -256,12 +259,10 @@ def update_readme(path, block):
 
 
 def main():
+    cfg = M.load("activity")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--user", default=os.environ.get("GITHUB_REPOSITORY_OWNER", "G0nsog55"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "assets", "stats"))
-    ap.add_argument("--readme", default=os.path.join(ROOT, "README.md"))
-    ap.add_argument("--kicker", default="04 / ACTIVITY")
-    ap.add_argument("--title", default="Activity")
+    ap.add_argument("--user", default=cfg.get("user") or os.environ.get("GITHUB_REPOSITORY_OWNER", "G0nsog55"))
+    ap.add_argument("--out", default=os.path.join(M.ASSETS, "stats"))
     ap.add_argument("--offline", help="usar un JSON guardado en vez de la API")
     ap.add_argument("--save-cache", help="guardar la respuesta de la API en este JSON")
     a = ap.parse_args()
@@ -281,15 +282,11 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     label = ""
     for theme, c in THEMES.items():
-        svg, label = card(s, theme, c, a.kicker, a.title)
+        svg, label = card(s, theme, c, M.kicker("activity"), cfg["meta"]["title"])
         open(os.path.join(a.out, f"stats-{theme}.svg"), "w", encoding="utf-8").write(svg)
         print(f"stats-{theme}.svg")
-
-    rel = os.path.relpath(a.out, os.path.dirname(os.path.abspath(a.readme))).replace(os.sep, "/")
-    block = "\n".join(["<!-- STATS:START -->", '<p align="center">',
-                       picture(f"{rel}/stats-dark.svg", f"{rel}/stats-light.svg", label, "100%", None),
-                       "</p>", "<!-- STATS:END -->"])
-    update_readme(a.readme, block)
+    M.write_fragment(a.out, '<p align="center">\n' + M.picture(os.path.join(a.out, "stats-dark.svg"),
+                     os.path.join(a.out, "stats-light.svg"), label) + "\n</p>")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "order": 99,
+    "enabled": true,
+    "numbered": false
+  },
+  "buttons": [
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "caption": "Let's connect",
+      "icon": "linkedin",
+      "url": "https://www.linkedin.com/in/alejandro-gonz%C3%A1lez-8b6029399/"
+    },
+    {
+      "id": "upwork",
+      "name": "Upwork",
+      "caption": "Hire me",
+      "icon": "upwork",
+      "url": "https://www.upwork.com/freelancers/~01a6924a1b7fdd43f1"
+    },
+    {
+      "id": "portfolio",
+      "name": "Portfolio",
+      "caption": "See my work",
+      "icon": "globe",
+      "url": "https://github.com/G0nsog55?tab=repositories"
+    },
+    {
+      "id": "letterboxd",
+      "name": "Letterboxd",
+      "caption": "What I watch",
+      "icon": "letterboxd",
+      "url": "https://letterboxd.com/G0nsog/"
+    }
+  ]
+}

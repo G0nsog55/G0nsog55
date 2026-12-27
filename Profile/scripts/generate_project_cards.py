@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Genera las tarjetas SVG de proyectos del README (oscuro y claro) a partir de
-scripts/projects.json + datos que trae de la API de GitHub de cada repositorio.
+Profile/config/projects.json + datos que trae de la API de GitHub de cada repositorio.
 
 Uso:
     python scripts/generate_project_cards.py                 # trae datos de GitHub
@@ -12,7 +12,7 @@ Variables de entorno:
 
 Escribe:
     assets/projects/*.svg       una tarjeta por proyecto + la tarjeta de sección, en dark y light
-    README.md                   reemplaza lo que haya entre <!-- PROJECTS:START --> y <!-- PROJECTS:END -->
+    assets/projects/readme.html el trozo de README; build_readme.py lo pone en su lugar
 """
 import argparse
 import base64
@@ -24,6 +24,7 @@ import os
 import random
 import re
 import sys
+import urllib.error
 import urllib.request
 import zlib
 
@@ -377,14 +378,18 @@ def card_featured(p, d, c):
     return svg_doc(w, h, "".join(b), label, c, seed=zlib.crc32(p["slug"].encode()) % 1000)
 
 
-def card_section(n, c):
+def card_section(n, c, cfg):
+    import cards_meta as M
     w, h = 1280, 150
-    b = [f'<text x="64" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">02 / PROJECTS</text>',
-         f'<text x="64" y="100" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">Projects</text>',
-         f'<text class="in" x="{w-64}" y="100" text-anchor="end" font-family="M" font-size="18"><tspan fill="{c["fire"]}">GET</tspan>'
-         f'<tspan fill="{c["ink"]}"> /api/v1/alejandro/projects</tspan><tspan fill="{c["muted"]}">  \u2192  </tspan>'
+    req = cfg.get("request", {})
+    method, path = req.get("method", "GET"), req.get("path", "/api/v1/alejandro/projects")
+    title = cfg["meta"]["title"]
+    b = [f'<text x="64" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">{esc(M.kicker("projects"))}</text>',
+         f'<text x="64" y="100" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">{esc(title)}</text>',
+         f'<text class="in" x="{w-64}" y="100" text-anchor="end" font-family="M" font-size="18"><tspan fill="{c["fire"]}">{esc(method)}</tspan>'
+         f'<tspan fill="{c["ink"]}"> {esc(path)}</tspan><tspan fill="{c["muted"]}">  \u2192  </tspan>'
          f'<tspan fill="{c["blue"]}">200 OK \u00b7 {n} item{"s" if n != 1 else ""}</tspan></text>']
-    return svg_doc(w, h, "".join(b), f"Projects \u2014 {n} items", c, seed=21)
+    return svg_doc(w, h, "".join(b), f"{title} \u2014 {n} items", c, seed=21)
 
 
 # ------------------------------------------------------------------ README
@@ -428,16 +433,20 @@ def update_readme(path, block):
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=os.path.join(ROOT, "scripts", "projects.json"))
+    ap.add_argument("--config", default=os.path.join(ROOT, "config", "projects.json"))
     ap.add_argument("--out", default=os.path.join(ROOT, "assets", "projects"))
-    ap.add_argument("--readme", default=os.path.join(ROOT, "README.md"))
     ap.add_argument("--offline", help="JSON con los datos ya guardados (no usa la red)")
     ap.add_argument("--save-cache", help="guarda los datos traídos de GitHub en este JSON")
     a = ap.parse_args()
 
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import cards_meta as M
     cfg = json.load(open(a.config, encoding="utf-8"))
+    cfg["meta"] = M.load("projects")["meta"]
     ensure_fonts()
-    token = os.environ.get("GITHUB_TOKEN", "")
+    # STATS_TOKEN (token personal) ve repos privados y de otras cuentas donde eres colaborador;
+    # GITHUB_TOKEN solo ve repos públicos y este mismo repo.
+    token = os.environ.get("STATS_TOKEN") or os.environ.get("GITHUB_TOKEN", "")
     cache = json.load(open(a.offline, encoding="utf-8")) if a.offline else {}
     entries = []
     for p in cfg["projects"]:
@@ -445,7 +454,14 @@ def main():
         p.setdefault("name", p["repo"].split("/")[1])
         if p["status"] not in STATUS:
             sys.exit(f"{p['name']}: status debe ser uno de {list(STATUS)}")
-        d = cache[p["repo"]] if a.offline else fetch_repo(p["repo"], token)
+        try:
+            d = cache[p["repo"]] if a.offline else fetch_repo(p["repo"], token)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                sys.exit(f"No encuentro el repo '{p['repo']}' (404). O el nombre está mal escrito "
+                         "(revisa mayúsculas y guiones), o es privado y el token no tiene acceso: "
+                         "agrega el secreto STATS_TOKEN y asegúrate de ser colaborador de ese repo.")
+            raise
         cache[p["repo"]] = d
         entries.append((p, d))
     if a.save_cache:
@@ -453,15 +469,15 @@ def main():
 
     os.makedirs(a.out, exist_ok=True)
     for theme, c in THEMES.items():
-        open(os.path.join(a.out, f"projects-{theme}.svg"), "w", encoding="utf-8").write(card_section(len(entries), c))
+        open(os.path.join(a.out, f"projects-{theme}.svg"), "w", encoding="utf-8").write(card_section(len(entries), c, cfg))
         for p, d in entries:
             if cfg.get("layout") == "featured" and p.get("featured"):
                 open(os.path.join(a.out, f"{p['slug']}-featured-{theme}.svg"), "w", encoding="utf-8").write(card_featured(p, d, c))
             else:
                 open(os.path.join(a.out, f"{p['slug']}-{theme}.svg"), "w", encoding="utf-8").write(card_small(p, d, c))
     print(f"{len(entries)} proyectos → {a.out}")
-    rel = os.path.relpath(a.out, os.path.dirname(os.path.abspath(a.readme))).replace(os.sep, "/")
-    update_readme(a.readme, readme_block(cfg, entries, rel))
+    block = readme_block(cfg, entries, M.rel(a.out)).splitlines()
+    M.write_fragment(a.out, "\n".join(l for l in block if "PROJECTS:" not in l))
 
 
 if __name__ == "__main__":

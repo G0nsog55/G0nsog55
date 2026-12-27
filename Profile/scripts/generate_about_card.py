@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Genera la tarjeta About (oscuro y claro) a partir de scripts/about.json.
+Genera la tarjeta About (oscuro y claro) a partir de Profile/config/about.json.
 
 Uso:
     python Profile/scripts/generate_about_card.py
 
 about.json:
+    "meta":     orden, título y si aparece (ver cards_meta.py). El número 0N sale solo.
     "request":  método y ruta que aparecen arriba a la derecha (GET /api/v1/alejandro)
     "response": código HTTP que quieras (100-599). "text" es opcional: si no lo pones,
                 se usa el nombre oficial del código (200 -> OK, 418 -> I'm a Teapot...).
@@ -23,7 +24,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from generate_project_cards import ROOT, THEMES, ensure_fonts, esc, svg_doc, text_width  # noqa: E402
+import cards_meta as M  # noqa: E402
+from generate_project_cards import THEMES, ensure_fonts, esc, svg_doc, text_width  # noqa: E402
 
 W = 1280
 PAD = 64
@@ -85,8 +87,8 @@ def code_line(cfg, c, theme):
 
 def card(cfg, theme, c):
     body = cfg.get("body", {})
-    b = [f'<text x="{PAD}" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">{esc(cfg.get("kicker", "01 / ABOUT"))}</text>',
-         f'<text x="{PAD}" y="100" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">{esc(cfg.get("title", "About"))}</text>']
+    b = [f'<text x="{PAD}" y="56" font-family="M" font-size="14" letter-spacing="3" fill="{c["fire"]}">{esc(M.kicker("about"))}</text>',
+         f'<text x="{PAD}" y="100" font-family="B" font-size="40" letter-spacing="-1.5" fill="{c["ink"]}">{esc(cfg["meta"]["title"])}</text>']
     head, head_label = code_line(cfg, c, theme)
     b.append(head)
 
@@ -114,21 +116,24 @@ def card(cfg, theme, c):
             f'opacity="{.35 if theme == "dark" else .18}"/></g>')
 
     flat = "; ".join(f"{k}: {', '.join(v) if isinstance(v, list) else v}" for k, v in body.items())
-    label = f"About ({head_label}). {flat}"
-    return svg_doc(W, h, glow + "".join(b) + EXTRA_CSS, label, c, seed=5)
+    label = f'{cfg["meta"]["title"]} ({head_label}). {flat}'
+    return svg_doc(W, h, glow + "".join(b) + EXTRA_CSS, label, c, seed=5), label
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=os.path.join(ROOT, "scripts", "about.json"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "assets", "about"))
+    ap.add_argument("--out", default=os.path.join(M.ASSETS, "about"))
     a = ap.parse_args()
-    cfg = json.load(open(a.config, encoding="utf-8"))
+    cfg = M.load("about")
     ensure_fonts()
     os.makedirs(a.out, exist_ok=True)
+    label = ""
     for theme, c in THEMES.items():
-        open(os.path.join(a.out, f"about-{theme}.svg"), "w", encoding="utf-8").write(card(cfg, theme, c))
+        svg, label = card(cfg, theme, c)
+        open(os.path.join(a.out, f"about-{theme}.svg"), "w", encoding="utf-8").write(svg)
         print(f"about-{theme}.svg")
+    M.write_fragment(a.out, '<p align="center">\n' + M.picture(os.path.join(a.out, "about-dark.svg"),
+                     os.path.join(a.out, "about-light.svg"), label) + "\n</p>")
 
 
 if __name__ == "__main__":

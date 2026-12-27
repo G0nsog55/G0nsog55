@@ -1,4 +1,14 @@
 {
+  "meta": {
+    "order": 2,
+    "enabled": true,
+    "numbered": true,
+    "title": "Projects"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/alejandro/projects"
+  },
   "layout": "featured",
   "projects": [
     {
@@ -24,7 +34,7 @@
       "slug": "curiosity",
       "status": 207,
       "description": "Command-line simulator of NASA's Curiosity rover: test its route, search the terrain and map points of interest before sending the commands.",
-      "my_part": "Builded the cli architecture, the processing and filtering of the data, the kdtree that finds what lies inside an area, and the graph that uses Dijkstra"
+      "my_part": "Built the cli architecture, the processing and filtering of the data, the kdtree that finds what lies inside an area, and the graph that uses Dijkstra"
     }
   ]
 }

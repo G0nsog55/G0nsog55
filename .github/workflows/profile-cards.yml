@@ -1,0 +1,76 @@
+name: Profile cards
+
+# Un solo workflow para todas las tarjetas: así el orden y los números (01, 02...)
+# siempre quedan coherentes y no hay pushes simultáneos que choquen.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Profile/config/**"
+      - "Profile/scripts/**.py"
+      - "Profile/assets/logo/**"
+      - ".github/workflows/profile-cards.yml"
+  schedule:
+    - cron: "17 */3 * * *"          # cada 3 h (UTC): actualiza Activity y Projects
+  repository_dispatch:
+    types: [activity]               # aviso desde tus otros repos (notify-profile.yml)
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Tarjetas a regenerar separadas por espacio (vacío = todas). Ej: activity projects"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dependencias
+        run: pip install fonttools brotli
+
+      - name: Esperar a que GitHub cuente la contribución
+        if: github.event_name == 'repository_dispatch'
+        run: sleep 120
+
+      - name: Generar tarjetas y armar el README
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          case "$EVENT" in
+            schedule)            ARGS="--only activity projects" ;;
+            repository_dispatch) ARGS="--only activity" ;;
+            *)                   ARGS="${ONLY:+--only $ONLY}" ;;
+          esac
+          python Profile/scripts/build_readme.py --generate $ARGS
+
+      - name: Commit si algo cambió
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Profile/assets README.md
+          if git diff --cached --quiet; then
+            echo "Sin cambios"
+          else
+            git commit -m "chore: regenerate profile cards"
+            for i in 1 2 3 4 5; do
+              git pull --rebase && git push && break
+              echo "push rechazado, reintento $i"; sleep $((i * 5))
+            done
+          fi
