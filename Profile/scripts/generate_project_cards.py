@@ -285,6 +285,18 @@ def lang_bar(x, y, w, split, delay):
 
 
 # ------------------------------------------------------------------ tarjetas
+def fit_labels(langs, room, size=15):
+    """Texto de lenguajes que cabe en `room` px: junta en Other lo que redondea a 0 % o no cabe."""
+    for top in range(3, -1, -1):
+        parts = [(n, pct) for n, pct in lang_split(langs, top)]
+        main = [(n, pct) for n, pct in parts if n != "Other" and round(pct) >= 1]
+        other = 100 - sum(pct for _, pct in main)
+        items = [f"{n} {pct:.0f}%" for n, pct in main] + ([f"Other {other:.0f}%"] if round(other) >= 1 else [])
+        txt = " \u00b7 ".join(items)
+        if text_width(txt, "M", size) <= room or top == 0:
+            return txt
+
+
 def card_small(p, d, c):
     w, h = 640, 340
     code = p["status"]
@@ -306,8 +318,9 @@ def card_small(p, d, c):
             b.append(f'<text x="40" y="{yp+i*26}" font-family="R" font-size="19" fill="{c["muted"]}">{esc(t)}</text>')
     b.append("</g>")
     b.append(lang_bar(40, h - 70, w - 80, split, 0.5))
-    labels = "  \u00b7  ".join(f"{n} {pct:.0f}%" for n, pct in split)
     meta = " \u00b7 ".join(x for x in [updated(d["pushed_at"]), f'\u2605 {d["stars"]}' if d["stars"] else ""] if x)
+    room = (w - 40) - text_width(meta, "M", 15) - 40 - 28
+    labels = fit_labels(d["languages"], room)
     b.append(f'<g class="in" style="animation-delay:.6s"><text x="40" y="{h-34}" font-family="M" font-size="15" fill="{c["blue"]}">{esc(labels)}</text>'
              f'<text x="{w-40}" y="{h-34}" text-anchor="end" font-family="M" font-size="15" fill="{c["muted"]}">{esc(meta)}</text></g>')
     label = f'{p["name"]} \u2014 {STATUS[code]["detail"]}. {p.get("description") or d["description"]} My part: {p["my_part"]}'

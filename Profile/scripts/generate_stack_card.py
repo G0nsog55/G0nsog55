@@ -40,7 +40,7 @@ PAD = 64
 COLS = 6
 GAP = 12
 TILE_H = 48
-ICON = 20
+ICON = 24
 
 
 # ------------------------------------------------------------------ logos
@@ -84,8 +84,8 @@ def tile(x, y, tw, item, learning, delay, c):
     if d:
         ic = f'<path transform="translate({ix:.1f} {iy:.1f}) scale({ICON/24:.4f})" d="{d}" fill="{col}"/>'
     else:
-        ic = (f'<rect x="{ix:.1f}" y="{iy:.1f}" width="{ICON}" height="{ICON}" rx="5" fill="none" stroke="{col}" stroke-width="1.4"/>'
-              f'<text x="{ix+ICON/2:.1f}" y="{iy+14:.1f}" text-anchor="middle" font-family="M" font-size="9" fill="{col}">{esc(initials(item["name"]))}</text>')
+        ic = (f'<rect x="{ix:.1f}" y="{iy:.1f}" width="{ICON}" height="{ICON}" rx="6" fill="none" stroke="{col}" stroke-width="1.5"/>'
+              f'<text x="{ix+ICON/2:.1f}" y="{iy+ICON/2+3.8:.1f}" text-anchor="middle" font-family="M" font-size="10.5" fill="{col}">{esc(initials(item["name"]))}</text>')
     tx = ix + ICON + 10
     room = tw - (tx - x) - (24 if learning else 12)
     size = 16
