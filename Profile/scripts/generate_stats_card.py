@@ -68,6 +68,8 @@ def fetch(login):
     token = os.environ.get("STATS_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if not token:
         sys.exit("Falta STATS_TOKEN o GITHUB_TOKEN")
+    print("token usado:", "STATS_TOKEN" if os.environ.get("STATS_TOKEN") else
+          "GITHUB_TOKEN (solo actividad pública; STATS_TOKEN no llegó al workflow)")
     req = urllib.request.Request(
         "https://api.github.com/graphql",
         data=json.dumps({"query": QUERY, "variables": {"login": login}}).encode(),
