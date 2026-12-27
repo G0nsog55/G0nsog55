@@ -257,13 +257,13 @@ def updated(pushed_at):
 def status_pill(x, y, code, c, anchor_right=True):
     st = STATUS[code]
     label = f"{code} · {st['tag']}"
-    tw = text_width(label, "M", 15) + 30 + (14 if code == 102 else 0)
+    tw = text_width(label, "M", 15) + 30 + (15 if code == 102 else 0)
     x0 = x - tw if anchor_right else x
     dot = ""
     tx = x0 + 15
     if code == 102:
-        dot = f'<circle class="pulse" cx="{x0+17}" cy="{y-5}" r="4.5" fill="{st["grad"][1]}"/>'
-        tx += 14
+        dot = f'<circle class="pulse" cx="{x0+19}" cy="{y-8}" r="4.5" fill="{st["grad"][1]}"/>'
+        tx += 15
     return (f'<rect x="{x0}" y="{y-24}" width="{tw}" height="32" rx="16" fill="none" stroke="{st["grad"][1]}" stroke-opacity=".7"/>'
             f'{dot}<text x="{tx}" y="{y-3}" font-family="M" font-size="15" fill="{c["ink"]}">{esc(label)}</text>')
 
