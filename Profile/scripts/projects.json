@@ -1,10 +1,11 @@
 {
-  "layout": "grid",
+  "layout": "featured",
   "projects": [
     {
       "repo": "puj-course/FIS_2610_3513_G4",
       "name": "Fashtoll",
       "slug": "fashtoll",
+      "featured": true,
       "status": 207,
       "description": "Discovery platform connecting local fashion brands with conscious shoppers.",
       "my_part": "Designed the architecture (GoF patterns), built the search engine with the Java Stream API, global error handling and a CLI data seeder."
